@@ -1,55 +1,50 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-#数据集
-x_data = [1.0,2.0,3.0]
-y_data = [2.0,4.0,6.0]
+# 数据集
+x_data = [1.0, 2.0, 3.0]
+y_data = [2.0, 4.0, 6.0]
 
-#y = f(x)
-def forward(x):
-  return x * w + b
+# 模型：y = wx + b
+def forward(x, w, b):
+    return x * w + b
 
-#loss函数
-def loss(x,y):
-  y_pred = forward(x)
-  return (y_pred - y) * (y_pred - y)
+# 单个样本的平方误差
+def loss(x, y, w, b):
+    y_pred = forward(x, w, b)
+    return (y_pred - y) ** 2
 
+# 保存每组参数和对应的 MSE
 w_list = []
 b_list = []
 mse_list = []
 
-for w in np.arange(0,5.5,0.5):
-  for b in np.arange(0,5.5,0.5):
-    print("w=",w,"b=",b)
-    loss_sum = 0
-    for x_val,y_val in zip(x_data,y_data):
-      #算出y预测值
-      y_pred_val = forward(x_val)
-      #算出loss值
-      loss_val = loss(x_val,y_val)
-      #累加loss值
-      loss_sum += loss_val
-      print("\t",x_val,y_val,y_pred_val,loss_val)
-    print("MSE=",loss_sum/3)
-    #将结果添加到list方便后续画图
-    w_list.append(w)
-    b_list.append(b)
-    mse_list.append(loss_sum/3)
+# 尝试不同的 w 和 b
+for w in np.arange(0, 5.5, 0.5):
+    for b in np.arange(0, 5.5, 0.5):
+        loss_sum = 0
 
+        for x_val, y_val in zip(x_data, y_data):
+            loss_sum += loss(x_val, y_val, w, b)
 
-# 生成数据
-x = np.linspace(0, 5, 100)
-y = np.linspace(0, 5, 100)
-X, Y = np.meshgrid(x, y)
-Z = np.sin(np.sqrt(X**2 + Y**2))
+        # 平均平方误差（MSE）
+        mse = loss_sum / len(x_data)
 
-# 创建三维图
+        w_list.append(w)
+        b_list.append(b)
+        mse_list.append(mse)
+
+        print(f"w={w:.1f}, b={b:.1f}, MSE={mse:.2f}")
+
+# 画三维散点图：横轴 w，纵轴 b，高度为 MSE
 fig = plt.figure()
-ax = fig.add_subplot(111, projection="3d")
+ax = fig.add_subplot(projection="3d")
 
-ax.plot_surface(X, Y, Z, cmap="viridis")
+points = ax.scatter(w_list, b_list, mse_list, c=mse_list, cmap="viridis")
 
 ax.set_xlabel("w")
 ax.set_ylabel("b")
-ax.set_zlabel("loss")
+ax.set_zlabel("MSE")
+fig.colorbar(points, ax=ax, label="MSE")
+
 plt.show()
